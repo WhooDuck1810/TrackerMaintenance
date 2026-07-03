@@ -22,7 +22,7 @@ public class R2Config {
                 .endpointOverride(URI.create(props.getEndpoint()))  
                 .credentialsProvider(StaticCredentialsProvider.create(
                         AwsBasicCredentials.create(props.getAccessKey(), props.getSecretKey())))
-                .region(Region.of("auto"))
+                .region(Region.of(props.getRegion() != null ? props.getRegion() : "auto"))
                 .build();
     }
 }

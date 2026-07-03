@@ -1,0 +1,29 @@
+services:
+  tracker-be:
+    image: 534120921488.dkr.ecr.ap-southeast-2.amazonaws.com/tracker-be:latest
+    ports:
+      - "8081:8081"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms256m -Xmx512m"
+      DB_URL: jdbc:postgresql://database-1.cvow26so4q44.ap-southeast-2.rds.amazonaws.com:5432/tracker_maintenance
+      DB_USERNAME: postgres
+      DB_PASSWORD: admin1810
+      JWT_SIGNER_KEY: myTrackerMaintenanceSecretKeyForHS512AlgorithmMustBe64CharsLong!
+      APP_BASE_URL: http://3.26.73.45:3000
+      CLOUDFLARE_R2_ENDPOINT: https://s3.ap-southeast-2.amazonaws.com
+      CLOUDFLARE_R2_PUBLICURL: https://tracker-maintenance-images-123.s3.ap-southeast-2.amazonaws.com
+      CLOUDFLARE_R2_BUCKETNAME: tracker-maintenance-images-123
+      APP_R2_ACCESS_KEY_ID: AKIAXYXAWPGIL5OKMS7B
+      APP_R2_SECRET_ACCESS_KEY: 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
+      APP_R2_REGION: ap-southeast-2
+    restart: on-failure
+
+  tracker-fe:
+    image: 534120921488.dkr.ecr.ap-southeast-2.amazonaws.com/tracker-fe:latest
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+    depends_on:
+      - tracker-be
+    restart: on-failure

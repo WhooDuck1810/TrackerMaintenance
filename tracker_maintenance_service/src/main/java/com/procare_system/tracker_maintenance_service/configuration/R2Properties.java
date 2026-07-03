@@ -13,4 +13,5 @@ public class R2Properties {
     private String bucketName;    // APP_R2_BUCKET
     private String accessKey;     // APP_R2_ACCESS_KEY_ID
     private String secretKey;     // APP_R2_SECRET_ACCESS_KEY
+    private String region = "auto";
 }

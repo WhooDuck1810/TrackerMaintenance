@@ -43,7 +43,7 @@ cloudflare:
     bucketName: tracker-maintennance
     accessKey: ${APP_R2_ACCESS_KEY_ID}
     secretKey: ${APP_R2_SECRET_ACCESS_KEY}
-    region: auto
+    region: ${APP_R2_REGION:auto}
 
 app:
   base-url: ${APP_BASE_URL}
