@@ -1,3 +1,5 @@
+import { fetchAuthSession } from 'aws-amplify/auth'
+
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'
 
 const AUTH_STORAGE_KEY = 'tm_auth'
@@ -73,26 +75,18 @@ export function clearStoredAuth() {
   localStorage.removeItem(AUTH_STORAGE_KEY)
 }
 
-async function tryRefreshToken(expiredToken: string): Promise<string | null> {
+async function tryRefreshToken(): Promise<string | null> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: expiredToken })
-    })
-
-    if (!response.ok) return null
-
-    const data = (await response.json()) as ApiResponse<StoredAuth>
-    const refreshed = data.result
-    if (!refreshed?.token) return null
+    // Use Amplify to silently refresh the Cognito session
+    const session = await fetchAuthSession({ forceRefresh: true })
+    const newToken = session.tokens?.idToken?.toString()
+    if (!newToken) return null
 
     const current = getStoredAuth()
     if (current) {
-      saveStoredAuth({ ...current, ...refreshed, token: refreshed.token, authenticated: true })
+      saveStoredAuth({ ...current, token: newToken, authenticated: true })
     }
-
-    return refreshed.token
+    return newToken
   } catch {
     return null
   }
@@ -114,7 +108,7 @@ export async function authFetch(path: string, init?: RequestInit, token?: string
   let response = await doFetch(activeToken)
 
   if (response.status === 401 && activeToken) {
-    const newToken = await tryRefreshToken(activeToken)
+    const newToken = await tryRefreshToken()
     if (newToken) {
       response = await doFetch(newToken)
     } else {
