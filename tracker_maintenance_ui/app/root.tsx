@@ -11,7 +11,10 @@ Amplify.configure({
   Auth: {
     Cognito: {
       userPoolId: 'ap-southeast-2_PyAMOIrzs',
-      userPoolClientId: '45tnhpknl4ikmb87n9ga2t81gp'
+      userPoolClientId: '45tnhpknl4ikmb87n9ga2t81gp',
+      loginWith: {
+        email: true
+      }
     }
   }
 })

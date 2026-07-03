@@ -2,8 +2,8 @@ async function login() {
   const url = "https://cognito-idp.ap-southeast-2.amazonaws.com/";
   const payload = {
     AuthParameters: {
-      USERNAME: "whooduck102004@gmail.com",
-      PASSWORD: "TrackerPass123!"
+      USERNAME: "duc.nguyenthwork1810@gmail.com",
+      PASSWORD: "AdminPass123!"
     },
     AuthFlow: "USER_PASSWORD_AUTH",
     ClientId: "45tnhpknl4ikmb87n9ga2t81gp"
