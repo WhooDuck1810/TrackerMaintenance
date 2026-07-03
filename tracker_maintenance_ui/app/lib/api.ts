@@ -75,26 +75,32 @@ export function clearStoredAuth() {
   localStorage.removeItem(AUTH_STORAGE_KEY)
 }
 
-async function tryRefreshToken(): Promise<string | null> {
+/**
+ * ALWAYS gets the current valid token from Amplify's session.
+ * Amplify handles expiry and refresh automatically.
+ * Falls back to localStorage only if Amplify session is not available (e.g. SSR).
+ */
+async function getActiveToken(fallbackToken?: string): Promise<string | undefined> {
   try {
-    // Use Amplify to silently refresh the Cognito session
-    const session = await fetchAuthSession({ forceRefresh: true })
-    const newToken = session.tokens?.idToken?.toString()
-    if (!newToken) return null
-
-    const current = getStoredAuth()
-    if (current) {
-      saveStoredAuth({ ...current, token: newToken, authenticated: true })
+    const session = await fetchAuthSession()
+    const cognitoToken = session.tokens?.idToken?.toString()
+    if (cognitoToken) {
+      // Keep localStorage in sync with the current Cognito token
+      const stored = getStoredAuth()
+      if (stored && stored.token !== cognitoToken) {
+        saveStoredAuth({ ...stored, token: cognitoToken, authenticated: true })
+      }
+      return cognitoToken
     }
-    return newToken
   } catch {
-    return null
+    // Amplify not configured or user not signed in — fall back to stored token
   }
+  return fallbackToken ?? getStoredAuth()?.token
 }
 
 export async function authFetch(path: string, init?: RequestInit, token?: string): Promise<Response> {
-  const stored = getStoredAuth()
-  const activeToken = token ?? stored?.token
+  // Always try to get the live Cognito token first
+  const activeToken = await getActiveToken(token)
 
   const doFetch = (bearer?: string) =>
     fetch(`${API_BASE_URL}${path}`, {
@@ -105,14 +111,13 @@ export async function authFetch(path: string, init?: RequestInit, token?: string
       }
     })
 
-  let response = await doFetch(activeToken)
+  const response = await doFetch(activeToken)
 
-  if (response.status === 401 && activeToken) {
-    const newToken = await tryRefreshToken()
-    if (newToken) {
-      response = await doFetch(newToken)
-    } else {
-      clearStoredAuth()
+  // If we still get a 401, the session has truly expired — clear and redirect to login
+  if (response.status === 401) {
+    clearStoredAuth()
+    if (isBrowser) {
+      window.location.href = '/login'
     }
   }
 

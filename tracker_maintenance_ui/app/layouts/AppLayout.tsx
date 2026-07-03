@@ -9,6 +9,7 @@ import type { UserRole } from '@/types/ui'
 import { RoleBadge } from '@/components/ui-custom/RoleBadge'
 import { NotificationDropdown } from '@/components/ui-custom/NotificationDropdown'
 import { getAuth, getPrimaryUiRole, logout } from '@/lib/auth'
+import { signOut } from 'aws-amplify/auth'
 
 type AppLayoutProps = {
   children: React.ReactNode
@@ -59,8 +60,13 @@ export function AppLayout({ children }: AppLayoutProps) {
     document.documentElement.classList.toggle('dark', next)
   }
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    try {
+      await signOut()  // Sign out from Cognito session
+    } catch {
+      // Ignore signOut errors
+    }
+    logout()           // Clear localStorage
     navigate('/login')
   }
 
