@@ -39,7 +39,7 @@ jobs:
       - name: Build and Push Frontend
         run: |
           cd tracker_maintenance_ui
-          docker build -t $ECR_REGISTRY/$FE_REPO:latest .
+          docker build --build-arg VITE_API_BASE_URL=http://3.26.73.45:8081 -t $ECR_REGISTRY/$FE_REPO:latest .
           docker push $ECR_REGISTRY/$FE_REPO:latest
 
   deploy:

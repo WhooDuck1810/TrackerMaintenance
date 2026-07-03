@@ -13,9 +13,11 @@
     "eslint:fix": "eslint . --fix"
   },
   "dependencies": {
+    "@aws-amplify/ui-react": "^6.15.4",
     "@hookform/resolvers": "^3.9.0",
     "@react-router/node": "^7.7.1",
     "@react-router/serve": "^7.7.1",
+    "aws-amplify": "^6.18.0",
     "axios": "^1.7.7",
     "clsx": "^2.1.0",
     "isbot": "^5.1.27",

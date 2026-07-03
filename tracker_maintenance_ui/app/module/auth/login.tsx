@@ -1,86 +1,49 @@
-import { useState } from 'react'
+import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
-
+import { Authenticator, useAuthenticator } from '@aws-amplify/ui-react'
 import { AuthLayout } from '@/layouts/AuthLayout'
-import { getPrimaryUiRole, login, saveAuth } from '@/lib/auth'
+import { fetchAuthSession } from 'aws-amplify/auth'
+import { saveAuth } from '@/lib/auth'
+
+function LoginRedirect() {
+  const { user, authStatus } = useAuthenticator((context) => [context.user, context.authStatus])
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (authStatus === 'authenticated' && user) {
+      // Fetch the actual JWT token to send to Spring Boot
+      fetchAuthSession().then((session) => {
+        const token = session.tokens?.accessToken?.toString()
+        if (token) {
+          // We save it so the rest of the app can attach it to API calls
+          saveAuth({ token, user: { username: user.username, role: 'Admin' } })
+          
+          // For now, redirect everyone to Admin Dashboard
+          // (In a real app, you would read the role from Cognito Groups or the JWT claims)
+          navigate('/admin/dashboard')
+        }
+      })
+    }
+  }, [authStatus, user, navigate])
+
+  return null
+}
 
 export default function LoginPage() {
-  const navigate = useNavigate()
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setError('')
-    setLoading(true)
-
-    try {
-      const auth = await login({ username, password })
-      saveAuth(auth)
-
-      const role = getPrimaryUiRole(auth)
-      const rolePath: Record<typeof role, string> = {
-        Admin: '/admin/dashboard',
-        Manager: '/manager/dashboard',
-        Technician: '/technician/my-tickets',
-        Reporter: '/reporter/my-tickets'
-      }
-
-      navigate(rolePath[role])
-    } catch {
-      setError('Login failed. Please check username/password.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
   return (
     <AuthLayout>
-      <form className='space-y-4' onSubmit={handleSubmit}>
-        <div>
-          <label className='mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300'>Username</label>
-          <input
-            type='text'
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            placeholder='admin'
-            className='w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none ring-blue-500/20 focus:ring-4 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
-          />
-        </div>
-        <div>
-          <label className='mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300'>Password</label>
-          <input
-            type='password'
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder='••••••••'
-            className='w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none ring-blue-500/20 focus:ring-4 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
-          />
-        </div>
-
-        {error && (
-          <p className='rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-600 dark:bg-rose-500/10 dark:text-rose-300'>
-            {error}
-          </p>
-        )}
-
-        <button
-          type='submit'
-          disabled={loading}
-          className='w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60'
-        >
-          {loading ? 'Signing in...' : 'Sign in'}
-        </button>
-
-        <p className='text-center text-sm text-slate-500 dark:text-slate-400'>
+      <div className="w-full bg-white p-4 rounded-xl shadow-sm dark:bg-slate-800">
+        <Authenticator loginMechanisms={['email']} hideSignUp={false}>
+          <LoginRedirect />
+        </Authenticator>
+        
+        <p className='text-center text-sm text-slate-500 dark:text-slate-400 mt-4'>
           Return to{' '}
           <Link to='/' className='font-medium text-blue-600 hover:underline dark:text-blue-400'>
             Welcome
           </Link>
         </p>
-      </form>
+      </div>
     </AuthLayout>
   )
 }

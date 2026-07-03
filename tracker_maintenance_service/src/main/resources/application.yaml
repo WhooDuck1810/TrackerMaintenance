@@ -25,6 +25,12 @@ spring:
     init:
       mode: never
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://cognito-idp.ap-southeast-2.amazonaws.com/ap-southeast-2_PyAMOIrzs
+
 jwt:
   signerKey: ${JWT_SIGNER_KEY}
   valid-duration: 300 # in second

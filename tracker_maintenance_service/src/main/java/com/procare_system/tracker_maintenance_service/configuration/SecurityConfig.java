@@ -21,8 +21,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
-        private final CustomJwtDecoder customJwtDecoder;
-
         @Value("${app.base-url}")
         private String appBaseUrl;
 
@@ -38,6 +36,8 @@ public class SecurityConfig {
                         "/swagger-ui/**",
         };
 
+        private final CustomJwtAuthenticationConverter customJwtAuthenticationConverter;
+
         @Bean
         public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
 
@@ -49,28 +49,15 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/devices/public/**").permitAll()
                                                 .requestMatchers("/api/schedules/public/**").permitAll()
                                                 .anyRequest().authenticated());
-//                request-> request.anyRequest().permitAll());
 
                 httpSecurity.csrf(AbstractHttpConfigurer::disable)
                                 .cors(Customizer.withDefaults());
 
                 httpSecurity.oauth2ResourceServer(oauth2 -> oauth2.jwt(jwtConfigurer -> jwtConfigurer
-                                .decoder(customJwtDecoder)
-                                .jwtAuthenticationConverter(jwtAuthenticationConverter()))
+                                .jwtAuthenticationConverter(customJwtAuthenticationConverter))
                                 .authenticationEntryPoint(new JwtAuthenticationEntryPoint()));
 
                 return httpSecurity.build();
-        }
-
-        @Bean
-        JwtAuthenticationConverter jwtAuthenticationConverter() {
-                JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
-                jwtGrantedAuthoritiesConverter.setAuthorityPrefix("");
-
-                JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
-                jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(jwtGrantedAuthoritiesConverter);
-
-                return jwtAuthenticationConverter;
         }
 
         @Bean
