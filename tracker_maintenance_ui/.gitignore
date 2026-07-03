@@ -5,3 +5,8 @@
 /.react-router/
 /build/
 .vercel
+
+# Environment variables (never commit these)
+.env
+.env.local
+.env.production

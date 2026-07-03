@@ -41,3 +41,6 @@ cloudflare:
 
 app:
   base-url: ${APP_BASE_URL}
+
+server:
+  port: 8081

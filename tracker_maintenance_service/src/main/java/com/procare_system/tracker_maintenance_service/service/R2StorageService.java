@@ -56,7 +56,7 @@ public class R2StorageService {
                 log.info("Uploaded to R2: {}", objectKey);
                 return objectKey;
 
-            } catch (IOException e) {
+            } catch (Exception e) {
                 log.error("Failed to upload file: {}", file.getOriginalFilename(), e);
                 throw new AppException(ErrorCode.FILE_UPLOAD_FAILED);
             }

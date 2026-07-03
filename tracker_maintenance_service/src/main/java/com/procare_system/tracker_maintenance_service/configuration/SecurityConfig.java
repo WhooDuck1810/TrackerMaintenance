@@ -1,6 +1,7 @@
 package com.procare_system.tracker_maintenance_service.configuration;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -21,6 +22,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @RequiredArgsConstructor
 public class SecurityConfig {
         private final CustomJwtDecoder customJwtDecoder;
+
+        @Value("${app.base-url}")
+        private String appBaseUrl;
 
         private final String[] PUBLIC_POST_ENDPOINTS = {
                         "/api/users",
@@ -72,13 +76,20 @@ public class SecurityConfig {
         @Bean
         public UrlBasedCorsConfigurationSource corsConfigurationSource() {
                 CorsConfiguration corsConfiguration = new CorsConfiguration();
+                // Local development
                 corsConfiguration.addAllowedOrigin("http://localhost:5173");
                 corsConfiguration.addAllowedOrigin("http://127.0.0.1:5173");
                 corsConfiguration.addAllowedOrigin("http://localhost:3000");
                 corsConfiguration.addAllowedOrigin("http://127.0.0.1:3000");
-                corsConfiguration.addAllowedOrigin("http://20.2.85.225.nip.io");
-                corsConfiguration.addAllowedOrigin("http://20.2.85.225");
+                // EC2 production (current)
+                corsConfiguration.addAllowedOrigin("http://3.26.73.45:3000");
+                // Dynamic from env var (future domain/ALB/CloudFront URL)
+                if (appBaseUrl != null && !appBaseUrl.isBlank()) {
+                        corsConfiguration.addAllowedOrigin(appBaseUrl);
+                }
+                // Patterns
                 corsConfiguration.addAllowedOriginPattern("https://*.vercel.app");
+                corsConfiguration.addAllowedOriginPattern("https://*.cloudfront.net");
                 corsConfiguration.addAllowedMethod("*");
                 corsConfiguration.addAllowedHeader("*");
                 corsConfiguration.setAllowCredentials(true);

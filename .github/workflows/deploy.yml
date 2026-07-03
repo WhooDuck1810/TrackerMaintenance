@@ -1,0 +1,69 @@
+name: Deploy to EC2 (Tracker Maintenance)
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  AWS_REGION: ap-southeast-2
+  ECR_REGISTRY: 534120921488.dkr.ecr.ap-southeast-2.amazonaws.com
+  BE_REPO: tracker-be
+  FE_REPO: tracker-fe
+
+jobs:
+  build-and-push:
+    name: Build and Push to AWS ECR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and Push Backend
+        run: |
+          cd tracker_maintenance_service
+          docker build -t $ECR_REGISTRY/$BE_REPO:latest .
+          docker push $ECR_REGISTRY/$BE_REPO:latest
+
+      - name: Build and Push Frontend
+        run: |
+          cd tracker_maintenance_ui
+          docker build -t $ECR_REGISTRY/$FE_REPO:latest .
+          docker push $ECR_REGISTRY/$FE_REPO:latest
+
+  deploy:
+    name: Deploy to EC2
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH into EC2 and Restart Containers
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ec2-user
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd /home/ec2-user/app
+            
+            # Authenticate EC2 with ECR
+            aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin 534120921488.dkr.ecr.ap-southeast-2.amazonaws.com
+            
+            # Pull latest images
+            docker-compose pull
+            
+            # Restart containers
+            docker-compose up -d
+            
+            # Cleanup old dangling images to save disk space
+            docker image prune -f
