@@ -13,7 +13,7 @@ function LoginRedirect() {
     if (authStatus === 'authenticated' && user) {
       // Fetch the actual JWT token to send to Spring Boot
       fetchAuthSession().then((session) => {
-        const token = session.tokens?.accessToken?.toString()
+        const token = session.tokens?.idToken?.toString()
         if (token) {
           // We save it so the rest of the app can attach it to API calls
           saveAuth({ token, user: { username: user.username, role: 'Admin' } })
