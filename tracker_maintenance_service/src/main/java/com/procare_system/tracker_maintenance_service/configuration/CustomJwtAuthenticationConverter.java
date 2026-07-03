@@ -48,6 +48,6 @@ public class CustomJwtAuthenticationConverter implements Converter<Jwt, Abstract
             });
         }
 
-        return new JwtAuthenticationToken(jwt, authorities);
+        return new JwtAuthenticationToken(jwt, authorities, email != null ? email : jwt.getSubject());
     }
 }
