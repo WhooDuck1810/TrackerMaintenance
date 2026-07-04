@@ -39,7 +39,7 @@ public class TicketImageService {
 
         Ticket ticket = findActiveTicket(ticketId);
 
-        if (ticket.getStatus() != TicketStatus.PENDING)
+        if (ticket.getStatus() != TicketStatus.PENDING && !hasAuthority(currentAuth(), "TICKET_ASSIGN"))
             throw new AppException(ErrorCode.TICKET_INVALID_STATUS_TRANSITION);
 
         checkUploadPermission(ticket, ImageType.BEFORE);
@@ -59,7 +59,7 @@ public class TicketImageService {
         boolean validStatus = ticket.getStatus() == TicketStatus.IN_PROGRESS
                 || ticket.getStatus() == TicketStatus.WAITING_FOR_CONFIRMATION
                 || ticket.getStatus() == TicketStatus.DONE;
-        if (!validStatus)
+        if (!validStatus && !hasAuthority(currentAuth(), "TICKET_ASSIGN"))
             throw new AppException(ErrorCode.TICKET_INVALID_STATUS_TRANSITION);
 
         checkUploadPermission(ticket, ImageType.AFTER);
