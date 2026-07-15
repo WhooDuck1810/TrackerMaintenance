@@ -10,6 +10,7 @@ env:
   ECR_REGISTRY: 534120921488.dkr.ecr.ap-southeast-2.amazonaws.com
   BE_REPO: tracker-be
   FE_REPO: tracker-fe
+  EC2_HOST: 3.26.73.45
 
 jobs:
   build-and-push:
@@ -50,7 +51,7 @@ jobs:
       - name: SSH into EC2 and Restart Containers
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.EC2_HOST }}
+          host: ${{ env.EC2_HOST }}
           username: ec2-user
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
