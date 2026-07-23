@@ -32,24 +32,11 @@ function LoginRedirect() {
   return null
 }
 
-const services = {
-  async handleSignIn(formData: { username: string; password: string }) {
-    const { username, password } = formData
-    return await signIn({
-      username,
-      password,
-      options: {
-        authFlowType: 'USER_PASSWORD_AUTH'
-      }
-    })
-  }
-}
-
 export default function LoginPage() {
   return (
     <AuthLayout>
       <div className="w-full bg-white p-4 rounded-xl shadow-sm dark:bg-slate-800">
-        <Authenticator services={services} loginMechanisms={['email']} hideSignUp={false}>
+        <Authenticator loginMechanisms={['email']} hideSignUp={false}>
           <LoginRedirect />
         </Authenticator>
 
