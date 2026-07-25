@@ -26,28 +26,30 @@ public class CustomJwtAuthenticationConverter implements Converter<Jwt, Abstract
     @Override
     public AbstractAuthenticationToken convert(Jwt jwt) {
         // AWS Cognito stores the user's email in the "email" claim (or "username")
-        String email = jwt.getClaimAsString("email");
-        if (email == null) {
-            email = jwt.getClaimAsString("username");
+        String username = jwt.getClaimAsString("email");
+        if (username == null) {
+            username = jwt.getClaimAsString("username");
+        }
+        if (username == null) {
+            username = jwt.getSubject();
         }
 
         List<GrantedAuthority> authorities = new ArrayList<>();
 
-        if (email != null) {
-            userRepository.findByUsername(email).ifPresent(user -> {
+        if (username != null) {
+            userRepository.findByUsername(username).ifPresent(user -> {
                 if (!CollectionUtils.isEmpty(user.getRoles())) {
                     user.getRoles().forEach(role -> {
                         authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName().name()));
                         if (!CollectionUtils.isEmpty(role.getPermissions())) {
-                            role.getPermissions().forEach(permission ->
-                                    authorities.add(new SimpleGrantedAuthority(permission.getName().name()))
-                            );
+                            role.getPermissions().forEach(permission -> authorities
+                                    .add(new SimpleGrantedAuthority(permission.getName().name())));
                         }
                     });
                 }
             });
         }
 
-        return new JwtAuthenticationToken(jwt, authorities, email != null ? email : jwt.getSubject());
+        return new JwtAuthenticationToken(jwt, authorities, username != null ? username : jwt.getSubject());
     }
 }
