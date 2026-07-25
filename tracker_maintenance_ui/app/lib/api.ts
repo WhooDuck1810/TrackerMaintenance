@@ -1,5 +1,3 @@
-import { fetchAuthSession } from 'aws-amplify/auth'
-
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'
 
 const AUTH_STORAGE_KEY = 'tm_auth'
@@ -81,20 +79,6 @@ export function clearStoredAuth() {
  * Falls back to localStorage only if Amplify session is not available (e.g. SSR).
  */
 async function getActiveToken(fallbackToken?: string): Promise<string | undefined> {
-  try {
-    const session = await fetchAuthSession()
-    const cognitoToken = session.tokens?.idToken?.toString()
-    if (cognitoToken) {
-      // Keep localStorage in sync with the current Cognito token
-      const stored = getStoredAuth()
-      if (stored && stored.token !== cognitoToken) {
-        saveStoredAuth({ ...stored, token: cognitoToken, authenticated: true })
-      }
-      return cognitoToken
-    }
-  } catch {
-    // Amplify not configured or user not signed in — fall back to stored token
-  }
   return fallbackToken ?? getStoredAuth()?.token
 }
 
