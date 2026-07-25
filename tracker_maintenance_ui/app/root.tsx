@@ -1,23 +1,7 @@
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
-import { Authenticator } from '@aws-amplify/ui-react'
 
 import type { Route } from './+types/root'
 import './app.css'
-import '@aws-amplify/ui-react/styles.css'
-
-import { Amplify } from 'aws-amplify'
-
-Amplify.configure({
-  Auth: {
-    Cognito: {
-      userPoolId: 'ap-southeast-2_PyAMOIrzs',
-      userPoolClientId: '45tnhpknl4ikmb87n9ga2t81gp',
-      loginWith: {
-        email: true
-      }
-    }
-  }
-})
 
 export const links: Route.LinksFunction = () => [
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -52,11 +36,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return (
-    <Authenticator.Provider>
-      <Outlet />
-    </Authenticator.Provider>
-  )
+  return <Outlet />
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
