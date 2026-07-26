@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -21,10 +23,23 @@ public class AuthenticationController {
     private final AuthenticationService authenticationService;
 
     @PostMapping("/login")
-    public ApiResponse<AuthenticationResponse> login(@RequestBody LoginRequest request) {
+    public ApiResponse<AuthenticationResponse> login(@RequestBody LoginRequest request, HttpServletRequest servletRequest) {
+        String clientIp = getClientIp(servletRequest);
         return ApiResponse.<AuthenticationResponse>builder()
-                .result(authenticationService.login(request))
+                .result(authenticationService.login(request, clientIp))
                 .build();
+    }
+
+    private String getClientIp(HttpServletRequest request) {
+        String xfHeader = request.getHeader("X-Forwarded-For");
+        if (xfHeader == null || xfHeader.isBlank()) {
+            String xrealHeader = request.getHeader("X-Real-IP");
+            if (xrealHeader != null && !xrealHeader.isBlank()) {
+                return xrealHeader;
+            }
+            return request.getRemoteAddr();
+        }
+        return xfHeader.split(",")[0].trim();
     }
 
 

@@ -41,42 +41,23 @@ function timeAgo(iso: string): string {
   return `${Math.floor(hrs / 24)}d ago`
 }
 
+import { useNotification } from '@/context/NotificationContext'
+
 export function NotificationDropdown() {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const [notifications, setNotifications] = useState<Notification[]>([])
-  const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
-  // Real-time: nhận notification mới từ WebSocket
-  const handleIncoming = useCallback((notification: Notification) => {
-    setNotifications((prev) => {
-      if (prev.some((n) => n.id === notification.id)) return prev
-      return [notification, ...prev]
-    })
-    setUnreadCount((c) => c + 1)
-  }, [])
+  const { unreadCount, setUnreadCount, notifications, setNotifications } = useNotification()
 
-  useNotificationSocket({ onNotification: handleIncoming })
-
-  // Đóng khi click ra ngoài
+  // Close on outside click
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
     }
     document.addEventListener('mousedown', onClickOutside)
     return () => document.removeEventListener('mousedown', onClickOutside)
-  }, [])
-
-  useEffect(() => {
-    const auth = getStoredAuth()
-    if (!auth?.token) return
-
-    void notificationApi
-      .getUnreadCount()
-      .then(setUnreadCount)
-      .catch(() => {})
   }, [])
 
   async function handleOpen() {
@@ -87,7 +68,6 @@ export function NotificationDropdown() {
       try {
         const page = await notificationApi.getAll(0, 20)
         setNotifications((prev) => {
-          // merge tránh duplicate
           const map = new Map(prev.map((n) => [n.id, n]))
           page.content.forEach((n) => map.set(n.id, n))
           return Array.from(map.values())

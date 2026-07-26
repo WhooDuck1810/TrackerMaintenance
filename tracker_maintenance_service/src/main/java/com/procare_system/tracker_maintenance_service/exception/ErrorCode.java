@@ -15,6 +15,7 @@ public enum ErrorCode {
     USER_ID_NOT_EXISTED( "User id not existed", HttpStatus.NOT_FOUND),
     USERNAME_EXISTED( "Username existed", HttpStatus.BAD_REQUEST),
     USER_DISABLED( "User is disabled", HttpStatus.FORBIDDEN),
+    TOO_MANY_LOGIN_ATTEMPTS("Too many failed login attempts. Account temporarily locked for 15 minutes", HttpStatus.TOO_MANY_REQUESTS),
     DEVICE_ID_NOT_EXISTED( "Device id not existed", HttpStatus.NOT_FOUND),
     DEVICE_CODE_EXISTED( "Device code existed", HttpStatus.BAD_REQUEST),
     DEVICE_CODE_REQUIRED( "Device code is required", HttpStatus.BAD_REQUEST),

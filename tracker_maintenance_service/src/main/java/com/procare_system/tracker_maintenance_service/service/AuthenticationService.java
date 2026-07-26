@@ -36,6 +36,7 @@ public class AuthenticationService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final RoleMapper roleMapper;
+    private final LoginAttemptService loginAttemptService;
 
     @Value("${jwt.signerKey}")
     protected String SECRET_KEY;
@@ -62,9 +63,21 @@ public class AuthenticationService {
     }
 
     public AuthenticationResponse login(LoginRequest request) {
+        return login(request, null);
+    }
 
-        User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new AppException(ErrorCode.USERNAME_NOT_EXISTED));
+    public AuthenticationResponse login(LoginRequest request, String clientIp) {
+        String username = request.getUsername();
+
+        if (loginAttemptService.isBlocked(username, clientIp)) {
+            throw new AppException(ErrorCode.TOO_MANY_LOGIN_ATTEMPTS);
+        }
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> {
+                    loginAttemptService.loginFailed(username, clientIp);
+                    return new AppException(ErrorCode.USERNAME_NOT_EXISTED);
+                });
 
         if (!user.isActive()) {
             throw new AppException(ErrorCode.USER_DISABLED);
@@ -72,8 +85,12 @@ public class AuthenticationService {
 
         boolean isAuthenticated = passwordEncoder.matches(request.getPassword(), user.getPassword());
 
-        if(!isAuthenticated)
+        if (!isAuthenticated) {
+            loginAttemptService.loginFailed(username, clientIp);
             throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        loginAttemptService.loginSucceeded(username, clientIp);
 
         String token = generateToken(user);
 
@@ -84,7 +101,7 @@ public class AuthenticationService {
                 .lastName(user.getLastName())
                 .roles(roleMapper.toResponses(user.getRoles()))
                 .token(token)
-                .authenticated(isAuthenticated)
+                .authenticated(true)
                 .build();
     }
 

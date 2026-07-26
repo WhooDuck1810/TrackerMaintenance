@@ -34,7 +34,7 @@ public class ApplicationInitConfig {
 
                 User user = User.builder()
                         .username("admin")
-                        .password(passwordEncoder.encode("admin"))
+                        .password(passwordEncoder.encode("Admin123!"))
                         .active(true)
                         .roles(Set.of(adminRole))
                         .build();

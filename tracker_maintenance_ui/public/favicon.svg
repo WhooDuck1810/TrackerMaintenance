@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E0E7FF"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1E1B4B" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  
+  <!-- Outer Rounded Shape -->
+  <rect x="32" y="32" width="448" height="448" rx="100" fill="url(#bgGrad)" filter="url(#glow)"/>
+  <rect x="48" y="48" width="416" height="416" rx="84" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="6"/>
+
+  <!-- Maintenance Wrench + Check Mark Icon -->
+  <g transform="translate(100, 100) scale(0.61)" fill="none" stroke="url(#iconGrad)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Wrench -->
+    <path d="M 145 95 C 170 70 210 70 235 95 C 255 115 260 145 250 170 L 390 310 C 405 325 405 355 390 370 L 370 390 C 355 405 325 405 310 390 L 170 250 C 145 260 115 255 95 235 C 70 210 70 170 95 145 L 130 180 L 180 130 Z" stroke-width="28"/>
+    <!-- Checkmark -->
+    <path d="M 140 330 L 220 410 L 400 230" stroke="#34D399" stroke-width="36"/>
+  </g>
+
+  <!-- Notification Badge Accent -->
+  <circle cx="400" cy="112" r="38" fill="#F43F5E" stroke="#FFFFFF" stroke-width="10"/>
+</svg>
