@@ -4,18 +4,48 @@ on:
   push:
     branches:
       - main
+    # Only these two folders end up in the images
+    paths:
+      - 'tracker_maintenance_service/**'
+      - 'tracker_maintenance_ui/**'
+      - '!**/*.md'
+      - '!**/.env.example'
+  # Manual start: Actions tab > this workflow > Run workflow
+  workflow_dispatch:
 
 env:
   AWS_REGION: ap-southeast-2
   ECR_REGISTRY: 534120921488.dkr.ecr.ap-southeast-2.amazonaws.com
   BE_REPO: tracker-be
   FE_REPO: tracker-fe
+  # Public address of the API. It is built into the UI image, so run the workflow again after changing it
+  VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://trackermaint.dpdns.org' }}
 
 jobs:
   build-and-push:
     name: Build and Push to AWS ECR
     runs-on: ubuntu-latest
     steps:
+      - name: Check secrets and server
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          missing=""
+          for name in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY EC2_HOST EC2_SSH_KEY; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. Add them under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          if ! nc -z -w 15 "$(echo "$EC2_HOST" | tr -d '[:space:]')" 22; then
+            echo "::error::The server in EC2_HOST does not answer on port 22. Check that the instance is running, that EC2_HOST is its current address, and that its security group allows SSH."
+            exit 1
+          fi
+
       - name: Checkout Code
         uses: actions/checkout@v4
 
@@ -39,7 +69,7 @@ jobs:
       - name: Build and Push Frontend
         run: |
           cd tracker_maintenance_ui
-          docker build --build-arg VITE_API_BASE_URL=https://trackermaint.dpdns.org -t $ECR_REGISTRY/$FE_REPO:latest .
+          docker build --build-arg VITE_API_BASE_URL=$VITE_API_BASE_URL -t $ECR_REGISTRY/$FE_REPO:latest .
           docker push $ECR_REGISTRY/$FE_REPO:latest
 
   deploy:
@@ -54,6 +84,8 @@ jobs:
           username: ec2-user
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
+            # Without this the job is green even when a command below fails
+            set -e
             cd /home/ec2-user
             
             # Authenticate EC2 with ECR
