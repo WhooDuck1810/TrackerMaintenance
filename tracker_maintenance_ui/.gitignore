@@ -10,3 +10,6 @@
 .env
 .env.local
 .env.production
+
+# Old Cognito test scripts, they contain a login
+/test-*.mjs
