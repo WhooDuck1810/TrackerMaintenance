@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AuthLayout } from '@/layouts/AuthLayout'
-import { getPrimaryUiRole, login, saveAuth } from '@/lib/auth'
+import { getAuth, getPrimaryUiRole, login, saveAuth } from '@/lib/auth'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -19,7 +19,8 @@ export default function LoginPage() {
       const authUser = await login({ username, password })
       saveAuth(authUser)
 
-      const role = getPrimaryUiRole(authUser)
+      // The API returns roles as objects; the saved login has them as plain names
+      const role = getPrimaryUiRole(getAuth())
       const nextRoute =
         role === 'Admin'
           ? '/admin/dashboard'
