@@ -29,16 +29,32 @@ aws ecr get-login-password --region ap-southeast-2 \
   | docker login --username AWS --password-stdin \
     534120921488.dkr.ecr.ap-southeast-2.amazonaws.com
 
-# --- 5. Create docker-compose.yml ---
-mkdir -p /home/ec2-user/app
-cat > /home/ec2-user/app/docker-compose.yml <<'EOF'
+# --- 5. Create .env and docker-compose.yml ---
+# In /home/ec2-user, because that is where the deploy workflow runs docker-compose
+cd /home/ec2-user
+
+# The passwords are generated here, so none are stored in this script.
+# Afterwards set APP_BASE_URL and the APP_R2_ keys in .env and run: docker-compose up -d
+if [ ! -f .env ]; then
+  random() { tr -dc 'A-Za-z0-9' < /dev/urandom | head -c "$1"; }
+  cat > .env <<EOF
+DB_PASSWORD=$(random 32)
+JWT_SIGNER_KEY=$(random 64)
+APP_BASE_URL=http://localhost:3000
+APP_R2_ACCESS_KEY_ID=not-set
+APP_R2_SECRET_ACCESS_KEY=not-set
+EOF
+  chmod 600 .env
+fi
+
+cat > docker-compose.yml <<'EOF'
 services:
   postgres:
     image: postgres:15-alpine
     environment:
       POSTGRES_DB: tracker_maintenance
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
@@ -56,11 +72,11 @@ services:
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/tracker_maintenance
       DB_USERNAME: postgres
-      DB_PASSWORD: admin
-      JWT_SIGNER_KEY: myTrackerMaintenanceSecretKeyForHS512AlgorithmMustBe64CharsLong!
-      APP_BASE_URL: http://3.26.73.45:3000
-      APP_R2_ACCESS_KEY_ID: your_cloudflare_r2_access_key
-      APP_R2_SECRET_ACCESS_KEY: your_cloudflare_r2_secret_key
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SIGNER_KEY: ${JWT_SIGNER_KEY}
+      APP_BASE_URL: ${APP_BASE_URL}
+      APP_R2_ACCESS_KEY_ID: ${APP_R2_ACCESS_KEY_ID}
+      APP_R2_SECRET_ACCESS_KEY: ${APP_R2_SECRET_ACCESS_KEY}
     depends_on:
       postgres:
         condition: service_healthy
@@ -81,10 +97,9 @@ volumes:
 EOF
 
 # --- 6. Set ownership ---
-chown -R ec2-user:ec2-user /home/ec2-user/app
+chown ec2-user:ec2-user .env docker-compose.yml
 
 # --- 7. Pull images and start ---
-cd /home/ec2-user/app
 docker-compose pull
 docker-compose up -d
 
