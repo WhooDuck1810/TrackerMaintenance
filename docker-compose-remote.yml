@@ -1,3 +1,5 @@
+# Used on the server as /home/ec2-user/docker-compose.yml (RDS database, S3 images).
+# The ${...} values come from the .env file next to it, see .env.example.
 services:
   tracker-be:
     image: 534120921488.dkr.ecr.ap-southeast-2.amazonaws.com/tracker-be:latest
@@ -5,16 +7,16 @@ services:
       - "8081:8081"
     environment:
       JAVA_TOOL_OPTIONS: "-Xms256m -Xmx512m"
-      DB_URL: jdbc:postgresql://tracker-maintenance-db.cvow26so4q44.ap-southeast-2.rds.amazonaws.com:5432/postgres
+      DB_URL: ${DB_URL:?set it in .env, see .env.example}
       DB_USERNAME: postgres
-      DB_PASSWORD: admin1810
-      JWT_SIGNER_KEY: myTrackerMaintenanceSecretKeyForHS512AlgorithmMustBe64CharsLong!
-      APP_BASE_URL: http://3.106.194.112:3000
+      DB_PASSWORD: ${DB_PASSWORD:?set it in .env, see .env.example}
+      JWT_SIGNER_KEY: ${JWT_SIGNER_KEY:?set it in .env, see .env.example}
+      APP_BASE_URL: ${APP_BASE_URL:?set it in .env, see .env.example}
       CLOUDFLARE_R2_ENDPOINT: https://s3.ap-southeast-2.amazonaws.com
       CLOUDFLARE_R2_PUBLICURL: https://tracker-maintenance-images-123.s3.ap-southeast-2.amazonaws.com
       CLOUDFLARE_R2_BUCKETNAME: tracker-maintenance-images-123
-      APP_R2_ACCESS_KEY_ID: ${APP_R2_ACCESS_KEY_ID}
-      APP_R2_SECRET_ACCESS_KEY: ${APP_R2_SECRET_ACCESS_KEY}
+      APP_R2_ACCESS_KEY_ID: ${APP_R2_ACCESS_KEY_ID:?set it in .env, see .env.example}
+      APP_R2_SECRET_ACCESS_KEY: ${APP_R2_SECRET_ACCESS_KEY:?set it in .env, see .env.example}
       APP_R2_REGION: ap-southeast-2
     restart: on-failure
 
